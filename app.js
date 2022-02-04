@@ -6,9 +6,20 @@ const express = require("express");
 const PORT = parseInt(process.env.PORT) || 3000;
 
 const app = express();
-const server = http.createServer(app);
 
-app.use(helmet());
+app.use(helmet())
 app.use(express.static(path.join(__dirname, "public")));
+app.use(
+    helmet.contentSecurityPolicy({
+        useDefaults: false,
+        directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'", "https://cdn.jsdelivr.net/npm/@svgdotjs/svg.js@3.0/dist/svg.min.js"],
+            objectSrc: ["'none'"],
+            upgradeInsecureRequests: ["https://cdn.jsdelivr.net/npm/@svgdotjs/svg.js@3.0/dist/svg.min.js"],
+        },
+    })
+);
 
+const server = http.createServer(app);
 server.listen(PORT);
