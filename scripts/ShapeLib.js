@@ -1,4 +1,3 @@
-import { SVG } from "@svgdotjs/svg.js";
 /**
  *  Librairie de formes SVG pour le render
  */
@@ -21,11 +20,11 @@ const Shapes = {
 // Varun Vachhar on codepen
 function range(count) {
     return Array.from(Array(count).keys());
-  }
+};
   
   function degreesToRadians(angleInDegrees) {
     return (Math.PI * angleInDegrees) / 180;
-  }
+};
 
 function pts(sideCount, radius) {
     const angle = 360 / sideCount;
@@ -50,7 +49,6 @@ function polygon([cx, cy], sideCount, radius) {
       .join(' '); 
   }
 // -----
-
 
 const getSupportedShapes = () => {
     return Object.keys(Shapes);
