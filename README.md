@@ -4,6 +4,8 @@ A local 2D editor for constructing layered circular artwork from shapes, curves,
 
 ## 2D editor guide
 
+- Choose **Tutorial** on Home for an eight-step walkthrough. Name a new drawing, then follow the highlighted controls to draw a circle and a linked hexagon.
+
 - Choose **Circle** (C), **Polygon** (P), **Line** (L) or a toolbar shape and drag. The tool stays active until Esc or another tool. First placement starts at the fixed origin. G toggles the polar grid and Space toggles guide visibility.
 - Use **Bend**, **Rounding** and **Visible edges** for polygons. For a pentagram set Star to five tips and step two. Draw arcs, spirals and dots from the toolbar.
 - Drag from a center to a snap point for a linked radius. Enter a fixed radius or use Detach to unlink it. Set line angle and length independently from its start. Positive angles point clockwise from the top.
@@ -16,7 +18,7 @@ A local 2D editor for constructing layered circular artwork from shapes, curves,
 - In **Animation**, enable **Spin** around a layer’s pivot or **Orbit** around its parent center. Set rotations per second. For example, −0.125 turns counterclockwise once every eight seconds. Uncheck an effect to disable it.
 - **Pulse** moves from Min to Max and back. Choose Scale (%), Rotation (°), Offset (drawing units) or Opacity (%). Changing targets resets the bounds. Offset follows a bearing measured clockwise from the top. **Flash** varies brightness. Set both effects in positive cycles per second.
 - **Phase** sets the starting point in degrees. Use **Synchronize all layers** to fit whole cycles into a loop in seconds. Play, pause or stop in the header. Editor playback follows the display up to 144 Hz. Visible library previews run at up to 60 Hz. Stopping returns to the resting drawing.
-- **Export** offers smooth playback or a fixed frame rate from 24 to 240 Hz for animated artwork. It saves a static SVG at rest or an animated SVG, with the entire circle or just the selection. Both include editable project metadata, including guide information. **Open editor SVG** on Home or in Library restores an independent copy.
+- **Export** offers smooth playback or a fixed frame rate from 24 to 240 Hz for animated artwork. It saves a static SVG at rest or an animated SVG, with the entire circle or just the selection. Both include editable project metadata, including guide information. **Open editor SVG** in Library restores an independent copy.
 - Hover a library card or focus it with the keyboard for rename and delete. Open the editor to change shapes.
 
 ## Run locally

@@ -1,3 +1,4 @@
+import { Tutorial } from './Tutorial'
 import { Randomize } from './Randomize'
 import { Motion, PlaybackCanvas, type Playback } from './Motion'
 import { Export } from './Export'
@@ -292,6 +293,7 @@ function backup(doc: Artwork) {
 export default function App() {
   const { page, ready, tabs, active, error, workspaceFailed, notice } = useSession()
   const browsing = page !== 'editor'
+  const [tutorial,teach]=useState<string>()
   const [tool, choose] = useState<Tool>('Select')
   const [guides, guideMode] = useState(false)
   const [gridTabs, setGridTabs] = useState<Record<string, boolean>>({})
@@ -308,13 +310,16 @@ export default function App() {
     localStorage.setItem('mc.properties', properties ? 'open' : 'closed')
   }, [layers, properties])
   const current = tabs[active]
+  useEffect(()=>{
+    if (browsing || current?.key!==tutorial) teach(undefined)
+  },[browsing,current?.key,tutorial])
   const [playback,play] = useState<Playback>('stop')
   useEffect(()=>{ play('stop') },[current?.key,browsing])
   const clipboard = useSession().hasClipboard
   useEffect(() => { start() }, [])
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (document.querySelector('dialog[open]')) return
+      if (document.querySelector('dialog[open], .circle-tour')) return
       if (!browsing && e.key === 'Escape' && e.target instanceof HTMLInputElement && e.target.type === 'number') choose('Select')
       if (e.key==='Escape' && playback!=='stop') { play('stop');return }
       if (browsing || !current || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
@@ -397,6 +402,7 @@ export default function App() {
     }
 
     return <>
+      {tutorial===current.key && <Tutorial tool={tool} grid={grid} nodes={doc.nodes} finish={()=>{teach(undefined);choose('Select')}}/>}
       <div className="workspace">
         <aside className={layers ? '' : 'closed'}>
           <h2>{layers && <><Layers />Layers</>}
@@ -500,6 +506,8 @@ export default function App() {
         <button onClick={() => backup(tabs[failed >= 0 ? failed : active].doc)}><Download />Backup</button></>}
       </> : notice}
     </div>}
-    {browsing || !current ? <Library landing={page==='home'} /> : editor()}
+    {browsing || !current ? <Library landing={page==='home'} onTutorial={key=>{
+      left(true);right(true);guideMode(false);choose('Select');teach(key)
+    }}/> : editor()}
   </main>
 }

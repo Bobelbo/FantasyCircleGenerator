@@ -168,6 +168,7 @@ export function addTab(name: string, imported?: Artwork) {
   setState({ tabs, active: tabs.length - 1, page: 'editor' })
   save(tabs.length - 1)
   persistWorkspace()
+  return tabs[tabs.length-1].key
 }
 
 export function retry(index: number) {

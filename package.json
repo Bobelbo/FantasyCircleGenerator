@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "dexie": "^4.4.7",
+    "driver.js": "^1.14.0",
     "gifenc": "^1.0.3",
     "immer": "^11.2.26",
     "lucide-react": "^1.96.0",

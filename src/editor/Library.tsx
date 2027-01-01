@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react'
 import { reopen } from '../svg/reopen'
-import { Upload, Plus, Ellipsis, Trash2 } from 'lucide-react'
+import { GraduationCap, Upload, Plus, Ellipsis, Trash2 } from 'lucide-react'
 import type { Artwork } from '../contracts'
 import { manageCircle, addTab, openDoc, useSession } from './session'
 
+import { activeEffects } from '../core/motion'
 import { generate } from './generate'
 import { Preview } from '../svg/ArtworkView'
 
-const example=generate({seed:'LUNA4327',stages:4,complexity:75,movement:'None'})
+const example=generate({seed:'LUNA4327',stages:4,complexity:75,movement:'High'})
+for (const {effect} of activeEffects(example)) effect.seconds*=4
 
-export default function Library({landing}:{landing:boolean}) {
+export default function Library({landing,onTutorial}:{landing:boolean,onTutorial:(key:string)=>void}) {
   const { tabs, library } = useSession()
   const docs = new Map(library.map(doc => [doc.id, doc]))
   for (const t of tabs) docs.set(t.doc.id, t.doc)
@@ -17,21 +19,24 @@ export default function Library({landing}:{landing:boolean}) {
   const [name, setName] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const [problem,report] = useState('')
+  const [tutorial,teach]=useState(false)
   function create() {
+    teach(false)
     setName('')
     dialog.current?.showModal()
   }
   return <div className={landing?'landing':'library'}>
-    {landing && <div className="landing-art"><Preview doc={example}/></div>}
+    {landing && <div className="landing-art"><Preview doc={example} animate/></div>}
     <div className={landing?'landing-copy':'row library-bar'}>
       {landing ? <>
         <h1>Magic Circle</h1>
         <p>An SVG editor for drawing fantasy magic circles and magic circuits on a polar grid.</p>
         <p>Draw, animate, and export right in your browser. Your work stays on this device and saves automatically to your local library.</p>
-        <p>Reopen a static or animated SVG exported here to keep editing. Use PNG or GIF to share the finished artwork.</p>
+        <p>In Library, reopen a static or animated SVG exported here to keep editing. Use PNG or GIF to share the finished artwork.</p>
         <button className="start-circle" onClick={create}><Plus/>New circle</button>
-      </> : <h1>Library</h1>}
-      <button onClick={()=>file.current?.click()}><Upload/>Open editor SVG</button>
+        <button onClick={()=>{create();teach(true)}}><GraduationCap/>Tutorial</button>
+      </> : <><h1>Library</h1>
+      <button onClick={()=>file.current?.click()}><Upload/>Open editor SVG</button></>}
       <input hidden type="file" accept=".svg,image/svg+xml" ref={file} onChange={async event=>{
         const selected=event.target.files?.[0]
         event.target.value=''
@@ -61,9 +66,11 @@ export default function Library({landing}:{landing:boolean}) {
         event.preventDefault()
         if (!name.trim()) return
         dialog.current?.close()
-        addTab(name)
+        const key=addTab(name)
+        if (tutorial && key) onTutorial(key)
       }}>
         <h2>New circle</h2>
+        {tutorial && <p>Step 1 of 8 · Name your first circle and choose Create circle. You’ll draw a hexagon inside it, and your work will save to Library.</p>}
         <label>Circle name<input autoFocus maxLength={80} required value={name}
           onChange={event => setName(event.target.value)} /></label>
         <div className="row"><button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
