@@ -1,0 +1,108 @@
+import { useRef, useState } from 'react'
+import { reopen } from '../svg/reopen'
+import { Upload, Plus, Ellipsis, Trash2 } from 'lucide-react'
+import type { Artwork } from '../contracts'
+import { manageCircle, addTab, openDoc, useSession } from './session'
+
+import { Preview } from '../svg/ArtworkView'
+
+export default function Library() {
+  const { tabs, library } = useSession()
+  const docs = new Map(library.map(doc => [doc.id, doc]))
+  for (const t of tabs) docs.set(t.doc.id, t.doc)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [name, setName] = useState('')
+  const file = useRef<HTMLInputElement>(null)
+  const [problem,report] = useState('')
+  return <div className="library">
+    <div className="row library-bar"><h1>Library</h1>
+      <button onClick={()=>file.current?.click()}><Upload/>Open editor SVG</button>
+      <input hidden type="file" accept=".svg,image/svg+xml" ref={file} onChange={async event=>{
+        const selected=event.target.files?.[0]
+        event.target.value=''
+        if (!selected) return
+        try {
+          report('')
+          const drawing=await reopen(selected)
+          addTab(drawing.name,drawing)
+        } catch { report('Could not read editable artwork. Choose an SVG exported by Magic Circle with valid editor data.') }
+      }}/>
+    </div>
+    {problem && <p role="alert">{problem}</p>}
+    <div className="tiles">
+      <button className="tile new" onClick={() => { setName(''); dialog.current?.showModal() }}>
+        <span><Plus />New circle</span>
+      </button>
+      {[...docs.values()].sort((a,b) => a.name.localeCompare(b.name)).map(doc =>
+        <div className="card" key={doc.id}>
+          <button className="tile" onClick={() => openDoc(doc.id)}>
+            <span><Preview doc={doc} animate /><strong>{doc.name}</strong></span>
+          </button>
+          <Properties doc={doc} />
+        </div>)}
+    </div>
+    <dialog ref={dialog} aria-label="New circle">
+      <form onSubmit={event => {
+        event.preventDefault()
+        if (!name.trim()) return
+        dialog.current?.close()
+        addTab(name)
+      }}>
+        <h2>New circle</h2>
+        <label>Circle name<input autoFocus maxLength={80} required value={name}
+          onChange={event => setName(event.target.value)} /></label>
+        <div className="row"><button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
+          <button disabled={!name.trim()} type="submit">Create circle</button></div>
+      </form>
+    </dialog>
+  </div>
+}
+
+function Properties({ doc }: { doc: Artwork }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [name, setName] = useState(doc.name)
+  const [open,show] = useState(false)
+  const [deleting, confirmDelete] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const title = deleting ? 'Delete circle' : 'Circle properties'
+  async function submit() {
+    setBusy(true)
+    try {
+      await manageCircle(doc.id, deleting ? null : { ...doc, name: name.trim() })
+      dialog.current?.close()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save library changes.')
+    } finally { setBusy(false) }
+  }
+  return <>
+    <button className="manage" aria-label={'Manage ' + doc.name} title="Rename or delete"
+      onClick={() => {
+        show(true)
+        setName(doc.name)
+        setError('')
+        confirmDelete(false)
+        dialog.current?.showModal()
+      }}><Ellipsis /></button>
+    <dialog ref={dialog} aria-label={title} onClose={()=>show(false)} onCancel={e => { if (busy) e.preventDefault() }}>
+      <form onSubmit={e => { e.preventDefault(); if (!busy) void submit() }}>
+        <h2>{title}</h2>
+        {deleting ? <p>Permanently delete “{doc.name}” from the library and close its editor? This cannot be undone.</p> :
+          <>
+            {open && <div className="sample"><Preview doc={doc} /></div>}
+            <label>Circle name<input required maxLength={80} value={name}
+              onChange={e => setName(e.target.value)} /></label>
+          </>}
+        {error && <p role="alert">{error}</p>}
+        <div className="row">
+          {!deleting && <button type="button" className="danger" disabled={busy}
+            onClick={() => confirmDelete(true)}><Trash2 />Delete</button>}
+          <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>Cancel</button>
+          <button type="submit" className={deleting ? 'danger' : ''} disabled={busy || (!deleting && !name.trim())}>
+            {deleting ? 'Delete circle' : 'Save changes'}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  </>
+}
