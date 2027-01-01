@@ -4,9 +4,12 @@ import { Upload, Plus, Ellipsis, Trash2 } from 'lucide-react'
 import type { Artwork } from '../contracts'
 import { manageCircle, addTab, openDoc, useSession } from './session'
 
+import { generate } from './generate'
 import { Preview } from '../svg/ArtworkView'
 
-export default function Library() {
+const example=generate({seed:'LUNA4327',stages:4,complexity:75,movement:'None'})
+
+export default function Library({landing}:{landing:boolean}) {
   const { tabs, library } = useSession()
   const docs = new Map(library.map(doc => [doc.id, doc]))
   for (const t of tabs) docs.set(t.doc.id, t.doc)
@@ -14,8 +17,20 @@ export default function Library() {
   const [name, setName] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const [problem,report] = useState('')
-  return <div className="library">
-    <div className="row library-bar"><h1>Library</h1>
+  function create() {
+    setName('')
+    dialog.current?.showModal()
+  }
+  return <div className={landing?'landing':'library'}>
+    {landing && <div className="landing-art"><Preview doc={example}/></div>}
+    <div className={landing?'landing-copy':'row library-bar'}>
+      {landing ? <>
+        <h1>Magic Circle</h1>
+        <p>An SVG editor for drawing fantasy magic circles and magic circuits on a polar grid.</p>
+        <p>Draw, animate, and export right in your browser. Your work stays on this device and saves automatically to your local library.</p>
+        <p>Reopen a static or animated SVG exported here to keep editing. Use PNG or GIF to share the finished artwork.</p>
+        <button className="start-circle" onClick={create}><Plus/>New circle</button>
+      </> : <h1>Library</h1>}
       <button onClick={()=>file.current?.click()}><Upload/>Open editor SVG</button>
       <input hidden type="file" accept=".svg,image/svg+xml" ref={file} onChange={async event=>{
         const selected=event.target.files?.[0]
@@ -29,8 +44,8 @@ export default function Library() {
       }}/>
     </div>
     {problem && <p role="alert">{problem}</p>}
-    <div className="tiles">
-      <button className="tile new" onClick={() => { setName(''); dialog.current?.showModal() }}>
+    {!landing && <div className="tiles">
+      <button className="tile new" onClick={create}>
         <span><Plus />New circle</span>
       </button>
       {[...docs.values()].sort((a,b) => a.name.localeCompare(b.name)).map(doc =>
@@ -40,7 +55,7 @@ export default function Library() {
           </button>
           <Properties doc={doc} />
         </div>)}
-    </div>
+    </div>}
     <dialog ref={dialog} aria-label="New circle">
       <form onSubmit={event => {
         event.preventDefault()

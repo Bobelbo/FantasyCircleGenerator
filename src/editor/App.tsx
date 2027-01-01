@@ -15,7 +15,7 @@ import type { Artwork, Endpoint, Shape } from '../contracts'
 import { evaluate, scene, transformPoint, setCount, polar, project } from '../core'
 import Canvas, { type Tool } from '../svg/Canvas'
 import {
-  useSession, activate, closeTab, home, start, retry, history, select, commit,
+  useSession, activate, closeTab, navigate, start, retry, history, select, commit,
   freshView, changeView, checkpoint,
 } from './session'
 import Library from './Library'
@@ -290,7 +290,8 @@ function backup(doc: Artwork) {
 }
 
 export default function App() {
-  const { home: atHome, ready, tabs, active, error, workspaceFailed, notice } = useSession()
+  const { page, ready, tabs, active, error, workspaceFailed, notice } = useSession()
+  const browsing = page !== 'editor'
   const [tool, choose] = useState<Tool>('Select')
   const [guides, guideMode] = useState(false)
   const [gridTabs, setGridTabs] = useState<Record<string, boolean>>({})
@@ -308,15 +309,15 @@ export default function App() {
   }, [layers, properties])
   const current = tabs[active]
   const [playback,play] = useState<Playback>('stop')
-  useEffect(()=>{ play('stop') },[current?.key,atHome])
+  useEffect(()=>{ play('stop') },[current?.key,browsing])
   const clipboard = useSession().hasClipboard
   useEffect(() => { start() }, [])
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (document.querySelector('dialog[open]')) return
-      if (!atHome && e.key === 'Escape' && e.target instanceof HTMLInputElement && e.target.type === 'number') choose('Select')
+      if (!browsing && e.key === 'Escape' && e.target instanceof HTMLInputElement && e.target.type === 'number') choose('Select')
       if (e.key==='Escape' && playback!=='stop') { play('stop');return }
-      if (atHome || !current || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
+      if (browsing || !current || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
       const { selected, view } = current
       const letter = e.key.toLowerCase()
       if (e.ctrlKey || e.metaKey) {
@@ -359,7 +360,7 @@ export default function App() {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [current, atHome, clipboard, tool, playback])
+  }, [current, browsing, clipboard, tool, playback])
 
   if (!ready) return <main>{error ? <button onClick={start}>{error} Retry</button> : 'Opening workspace…'}</main>
   const failed = tabs.findIndex(t => t.status === 'Save failed')
@@ -457,23 +458,23 @@ export default function App() {
       <footer><MousePointer2 />{tool}<i />{hints[tool]}{!['Select', 'Pan'].includes(tool) && ' · Esc to select'}<span /><Magnet />Snap to points</footer>
     </>
   }
-  function openLibrary() {
-    home()
+  function browse(destination:'home'|'library') {
+    navigate(destination)
     choose('Select')
   }
   return <main>
     <header>
-      <button className="brand home-tab" aria-label="Magic Circle" onClick={openLibrary}><svg viewBox="-20 -20 40 40" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <button className="brand home-tab" aria-label="Magic Circle" title="Home" aria-current={page==='home' ? 'page' : undefined} onClick={()=>browse('home')}><svg viewBox="-20 -20 40 40" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.4">
         <circle r="16" />{[0, 60, 120].map(a => <ellipse key={a} rx="7" ry="18" transform={`rotate(${a})`} />)}
         <circle r="3" fill="currentColor" /></svg><span>Magic Circle</span></button>
-      <button className="home-tab" aria-current={atHome ? 'page' : undefined} onClick={openLibrary}>Library</button>
+      <button className="home-tab" aria-current={page==='library' ? 'page' : undefined} onClick={()=>browse('library')}>Library</button>
       <nav role="tablist">{tabs.map((t, i) => <div className="tab-wrap" key={t.key}><button role="tab"
-        aria-selected={!atHome && active === i} onClick={() => { activate(i); choose('Select') }}>
+        aria-selected={!browsing && active === i} onClick={() => { activate(i); choose('Select') }}>
         <CircleDashed />{t.doc.name}
         {t.status === 'Saved' && <Check />}<span>{t.status}</span>
       </button><Button name={'Close ' + t.doc.name} onClick={() => closeTab(t.key)}><X /></Button></div>)}</nav>
 
-      {!atHome && current && <div className="undo">
+      {!browsing && current && <div className="undo">
         <Button name={playback==='play'?'Pause':'Play'} disabled={playback==='stop' && !activeEffects(current.doc).length}
           onClick={()=>play(playback==='play'?'pause':'play')}>{playback==='play'?<><Pause/>Pause</>:<><Play/>Play</>}</Button>
         {playback!=='stop' && <Button name="Stop" onClick={()=>play('stop')}><Square/>Stop</Button>}
@@ -499,6 +500,6 @@ export default function App() {
         <button onClick={() => backup(tabs[failed >= 0 ? failed : active].doc)}><Download />Backup</button></>}
       </> : notice}
     </div>}
-    {atHome || !current ? <Library /> : editor()}
+    {browsing || !current ? <Library landing={page==='home'} /> : editor()}
   </main>
 }

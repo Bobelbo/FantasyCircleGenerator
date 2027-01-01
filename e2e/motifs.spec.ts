@@ -6,7 +6,7 @@ test('open, render and edit all 13 motif constructions in an isolated editor',as
   const errors:string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await page.goto('/')
-  await expect(page.getByRole('heading',{name:'Library'})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Magic Circle'})).toBeVisible()
   // Playwright owns this fresh browser context. Never write to the user's library.
   await page.evaluate(async drawings => {
     const opened = indexedDB.open('mcg')
@@ -22,6 +22,7 @@ test('open, render and edit all 13 motif constructions in an isolated editor',as
     })
   }, docs)
   await page.reload()
+  await page.getByRole('button',{name:'Library',exact:true}).click()
   const canvas = page.locator('svg[aria-label="Canvas"]')
   const images: string[] = []
   for (const doc of docs) {

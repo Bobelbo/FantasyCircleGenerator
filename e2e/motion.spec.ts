@@ -38,6 +38,7 @@ test('preview, pause, export both SVG modes and reopen the editor',async({page},
   await button('Library').click()
   await expect(page.locator('.tile [data-instance] path')).toHaveCount(1)
   await page.reload()
+  await page.getByRole('button',{name:'Library',exact:true}).click()
   await button('Night').click()
   await expect(button('Play')).toBeEnabled()
   await button('Library').click()
@@ -294,6 +295,7 @@ test('signed rates, target defaults, local recovery and editable SVG playback',a
   expect(samples).toEqual([[20,0,0],[0,-5,-1],[10,0,0],[20,0,0]])
   await button('Library').click()
   await page.reload()
+  await page.getByRole('button',{name:'Library',exact:true}).click()
   await button('Beacon').click()
   for (const reopen of [false,true]) {
     if (reopen) {

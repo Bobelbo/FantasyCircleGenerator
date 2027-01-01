@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('two tabs recover independently after closing the editor', async ({ context, page }) => {
   await page.goto('/')
   const tabs = page.getByRole('tab')
-  await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Magic Circle' })).toBeVisible()
   await expect(tabs).toHaveCount(0)
   for (const name of ['Emerald', 'Gold']) {
     await page.getByRole('button', {name: 'New circle'}).click()
@@ -69,7 +69,7 @@ test('two tabs recover independently after closing the editor', async ({ context
   const reopened = await context.newPage()
   await reopened.goto(url)
   await expect(reopened.getByRole('tab')).toHaveCount(2)
-  await expect(reopened.getByRole('heading', { name: 'Library' })).toBeVisible()
+  await expect(reopened.getByRole('heading', { name: 'Magic Circle' })).toBeVisible()
   await reopened.getByRole('tab').nth(1).click()
   const restored = reopened.locator('svg[aria-label="Canvas"] g[data-node-id]')
   await expect(restored).toHaveCount(1)
@@ -100,6 +100,7 @@ test('two tabs recover independently after closing the editor', async ({ context
   }
   await expect(reopened.getByRole('tab')).toHaveCount(0)
   await reopened.reload()
+  await reopened.getByRole('button',{name:'Library',exact:true}).click()
   await reopened.getByRole('button', { name: 'Emerald', exact: true }).click()
   await expect(restored).toHaveCount(2)
   await expect(reopened.getByRole('tab')).toHaveCount(1)
@@ -125,6 +126,11 @@ test('edit a library drawing, cancel deletion, then delete permanently', async (
     await expect(control).toHaveCSS('background-color', hoverColor)
   }
   await click('Magic Circle')
+  await expect(page.getByRole('heading',{name:'Magic Circle'})).toBeVisible()
+  await expect(page.getByText(/polar grid/)).toBeVisible()
+  await expect(page.getByRole('button',{name:'Magic Circle'})).toHaveAttribute('aria-current','page')
+  await expect(tab).toHaveAttribute('aria-selected','false')
+  await click('Library')
   const tile = page.getByRole('button', { name: 'Dawn', exact: true })
   const title = tile.locator('strong')
   await expect(title).toHaveCSS('opacity', '0')
@@ -146,6 +152,7 @@ test('edit a library drawing, cancel deletion, then delete permanently', async (
   await click('Dusk')
   await expect(page.getByLabel('Rim points')).toHaveValue('12')
   await page.reload()
+  await page.getByRole('button',{name:'Library',exact:true}).click()
   await page.getByRole('button',{name:'Dusk',exact:true}).hover()
   await click('Manage Dusk')
   await expect(dialog.getByRole('spinbutton')).toHaveCount(0)
@@ -157,6 +164,7 @@ test('edit a library drawing, cancel deletion, then delete permanently', async (
   await click('Delete circle')
   await expect(page.getByRole('tab')).toHaveCount(0)
   await page.reload()
+  await page.getByRole('button',{name:'Library',exact:true}).click()
   await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Manage Dusk' })).toHaveCount(0)
   await expect(page.getByRole('tab')).toHaveCount(0)

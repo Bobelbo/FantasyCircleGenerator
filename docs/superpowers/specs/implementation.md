@@ -4,10 +4,10 @@ Build one desktop-first browser application. Start with a small working editor t
 
 ## First working version
 
-1. Start on Library. Use the empty preview to name and create two documents in separate closable tabs. Assign IDs on confirmation.
+1. Start on Home and click Library. Use the empty preview to name and create two documents in separate closable tabs. Assign IDs on confirmation.
 2. Start at the single fixed anchor. Keep the first shape pinned. Toggle the optional polar grid with G or the button. Draw a circle and a line. Snap one endpoint to a numbered rim point. Move and resize the circle and verify the endpoint follows. Reject a link that would create a dependency cycle.
 3. Turn the circle into a guide and hide it. Verify the link still works. Undo a drag in one tab without changing the other.
-4. Close the window after both tabs show **Saved**. Reopen at Library and check that both drawings, the attachment, active tab and views return. Undo histories start fresh.
+4. Close the window after both tabs show **Saved**. Reopen at Home, click Library and check that both drawings, the attachment, active tab and views return. Undo histories start fresh.
 
 This exercises the document, geometry, rendering and saving code before adding the full tool palette. Continue with the [release milestones](2026-12-29-magic-circle-editor-design.md#implementation-milestones) once this works.
 

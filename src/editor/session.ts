@@ -21,7 +21,7 @@ interface Tab {
 interface State {
   hasClipboard: boolean
   library: Artwork[]
-  home: boolean
+  page: 'home' | 'library' | 'editor'
   ready: boolean
   tabs: Tab[]
   active: number
@@ -30,7 +30,7 @@ interface State {
   notice?: string
 }
 
-export const useSession = create<State>(() => ({ hasClipboard: false, home: true, ready: false, library: [], tabs: [], active: 0, workspaceFailed: false }))
+export const useSession = create<State>(() => ({ hasClipboard: false, page: 'home', ready: false, library: [], tabs: [], active: 0, workspaceFailed: false }))
 const { getState, setState } = useSession
 let storage: StorageSession
 let initialized: Promise<void> | undefined
@@ -119,12 +119,13 @@ export function start() {
 }
 
 export function activate(active: number) {
-  setState({ active, home: false })
+  setState({ active, page: 'editor' })
   persistWorkspace()
 }
 
-export function home() {
-  setState({ home: true })
+export function navigate(page: 'home' | 'library') {
+  setState({ page })
+  if (page === 'home') return
   void storage.list().then(library => setState({ library })).catch(() => setState({ notice: 'Could not refresh library.' }))
 }
 
@@ -157,14 +158,14 @@ export async function closeTab(key: string) {
     return
   }
   queues.delete(key)
-  setState({ tabs, active, home: latest.home || !tabs.length,
+  setState({ tabs, active, page: !tabs.length && latest.page==='editor' ? 'library' : latest.page,
     library: [...latest.library.filter(d => d.id !== closing.doc.id), closing.doc] })
 }
 
 export function addTab(name: string, imported?: Artwork) {
   if (!name.trim()) return
   const tabs = [...getState().tabs, imported ? tab({ ...imported, id: crypto.randomUUID() }) : blank(name.trim())]
-  setState({ tabs, active: tabs.length - 1, home: false })
+  setState({ tabs, active: tabs.length - 1, page: 'editor' })
   save(tabs.length - 1)
   persistWorkspace()
 }
